@@ -1,0 +1,126 @@
+.yard-domino-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.yard-domino-logo-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.08));
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 
+    0 4px 16px rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.yard-domino-tile {
+  width: 70%;
+  height: 70%;
+  background: linear-gradient(135deg, rgba(240, 240, 240, 0.95), rgba(220, 220, 220, 0.95));
+  border-radius: 8px;
+  display: flex;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transform: rotate(-15deg);
+}
+
+.yard-domino-face {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  position: relative;
+  padding: 2px;
+}
+
+.yard-domino-divider {
+  width: 1px;
+  background: rgba(0, 0, 0, 0.2);
+  margin: 4px 0;
+}
+
+.yard-domino-dot {
+  width: 20%;
+  height: 20%;
+  border-radius: 50%;
+  background: #333;
+  position: absolute;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* 5-pip pattern */
+.yard-domino-face-5 {
+  position: relative;
+}
+
+.yard-domino-face-5 .yard-domino-dot-top-left {
+  top: 8%;
+  left: 8%;
+}
+
+.yard-domino-face-5 .yard-domino-dot-top-right {
+  top: 8%;
+  right: 8%;
+}
+
+.yard-domino-face-5 .yard-domino-dot-center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.yard-domino-face-5 .yard-domino-dot-bottom-left {
+  bottom: 8%;
+  left: 8%;
+}
+
+.yard-domino-face-5 .yard-domino-dot-bottom-right {
+  bottom: 8%;
+  right: 8%;
+}
+
+/* 3-pip pattern */
+.yard-domino-face-3 {
+  position: relative;
+}
+
+.yard-domino-face-3 .yard-domino-dot-top-right {
+  top: 8%;
+  right: 8%;
+}
+
+.yard-domino-face-3 .yard-domino-dot-center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.yard-domino-face-3 .yard-domino-dot-bottom-left {
+  bottom: 8%;
+  left: 8%;
+}
+
+/* Logo with title styles */
+.yard-domino-logo-with-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.yard-domino-logo-with-title h1,
+.yard-domino-logo-with-title h2,
+.yard-domino-logo-with-title .title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
