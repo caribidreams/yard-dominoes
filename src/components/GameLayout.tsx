@@ -61,6 +61,7 @@ export function GameLayout({
             }
 
             // Only record stats for the human player
+            // Note: photoURL will be fetched automatically in recordGameResult
             recordGameResult({
                 gameType: 'ai',
                 mode: is2v2 ? '2v2' : '1v1',
@@ -118,6 +119,10 @@ export function GameLayout({
                             {justPassed ? 'Passed' : isActive ? 'Thinking...' : 'Waiting'}
                         </span>
                     </div>
+                    {/* Back button for mobile - hidden on desktop */}
+                    <button className="btn-icon mobile-back-btn" onClick={onLeave} aria-label="Back">
+                        <ChevronLeft size={20} />
+                    </button>
                 </div>
                 {justPassed && (
                     <div className="pass-indicator">
@@ -414,7 +419,7 @@ export function GameLayout({
                 <div className="sidebar-header">
                     <div>
                         <h2 className="sidebar-title">Game Info</h2>
-                        <p className="sidebar-subtitle">Yard domino</p>
+                        <p className="sidebar-subtitle">Yard Dominoes</p>
                     </div>
                     <button className="btn-icon" onClick={onLeave}>
                         <ChevronLeft size={20} />
@@ -482,11 +487,30 @@ export function GameLayout({
             {is2v2 ? (
                 <>
                     {/* 2v2 Layout */}
-                    {renderOpponentPanel(2, 'player-panel-top')}
-                    {renderOpponentPanel(1, 'player-panel-left')}
-                    {renderBoardPanel()}
-                    {renderOpponentPanel(3, 'player-panel-right')}
-                    {renderPlayerPanel()}
+                    <main className="game-main-2v2">
+                        {renderOpponentPanel(2, 'player-panel-top')}
+                        {renderOpponentPanel(1, 'player-panel-left')}
+                        {renderBoardPanel()}
+                        {renderOpponentPanel(3, 'player-panel-right')}
+                        {renderPlayerPanel()}
+                        {/* Mobile rival hand count indicators - hidden on desktop */}
+                        <div className="rival-hand-count-left mobile-only">
+                            <div className="rival-hand-count-badge">
+                                {gameState.players[1]?.hand.length || 0}
+                            </div>
+                            <div className="rival-hand-count-name">
+                                {gameState.players[1]?.name || 'Rival'}
+                            </div>
+                        </div>
+                        <div className="rival-hand-count-right mobile-only">
+                            <div className="rival-hand-count-badge">
+                                {gameState.players[3]?.hand.length || 0}
+                            </div>
+                            <div className="rival-hand-count-name">
+                                {gameState.players[3]?.name || 'Rival'}
+                            </div>
+                        </div>
+                    </main>
                 </>
             ) : (
                 <>

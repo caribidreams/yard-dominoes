@@ -293,8 +293,20 @@ export const joinOnlineGame = async (gameId: string, guestId: string, guestName:
         return;
     }
 
+    // Allow previously joined guest to rejoin in-progress games
+    // Check if user was previously a guest (matches guestId)
+    // For 2v2 games, we might need to check RTDB gameState for multiple guests,
+    // but for now checking guestId is sufficient for the primary guest
+    const isPreviouslyJoinedGuest = gameData.guestId === guestId;
+    
     if (gameData.status !== 'waiting') {
-        throw new Error("Game is already in progress or finished");
+        if (isPreviouslyJoinedGuest) {
+            // Previously joined guest can rejoin - just update presence
+            await updatePresence(gameId, false);
+            return;
+        } else {
+            throw new Error("Game is already in progress or finished");
+        }
     }
 
     // Find first open slot

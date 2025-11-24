@@ -281,6 +281,11 @@ export const Lobby: React.FC<LobbyProps> = ({ onGameStart, onBack }) => {
                                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                                 placeholder="GAME CODE"
                                 maxLength={6}
+                                inputMode="text"
+                                autoCapitalize="characters"
+                                autoCorrect="off"
+                                autoComplete="off"
+                                spellCheck="false"
                             />
                             <p className="lobby-helper-text">Enter the 6-character game code</p>
                             <button
@@ -314,7 +319,7 @@ export const Lobby: React.FC<LobbyProps> = ({ onGameStart, onBack }) => {
                                                 </div>
                                                 <div className="lobby-game-info">
                                                     <div className="lobby-game-name">
-                                                        {isMyGame ? 'My Room' : `${game.hostName}'s Room`}
+                                                        {game.id}
                                                     </div>
                                                     <div className="lobby-game-meta">
                                                         <span>/ {getPlayerCount(game)} players</span>
@@ -334,7 +339,6 @@ export const Lobby: React.FC<LobbyProps> = ({ onGameStart, onBack }) => {
                                                         )}
                                                     </div>
                                                 </div>
-                                                <div className="lobby-game-code">{game.id}</div>
                                                 {isMyGame && (
                                                     <button
                                                         className="lobby-delete-btn"
@@ -370,21 +374,39 @@ export const Lobby: React.FC<LobbyProps> = ({ onGameStart, onBack }) => {
                                     <span className="lobby-online-count">{inProgressGames.length} games</span>
                                 </div>
                                 <div className="lobby-games-list">
-                                    {inProgressGames.map((game) => (
-                                        <div
-                                            key={game.id}
-                                            className="lobby-game-item lobby-game-item-in-progress"
-                                        >
-                                            <div className="lobby-game-icon">
-                                                {getGameIcon(game)}
+                                    {inProgressGames.map((game) => {
+                                        const isMyGame = user && (game.hostId === user.uid || game.guestId === user.uid);
+                                        const isHost = user && game.hostId === user.uid;
+                                        return (
+                                            <div
+                                                key={game.id}
+                                                className="lobby-game-item lobby-game-item-in-progress"
+                                                onClick={() => isMyGame && handleJoinActiveGame(game.id)}
+                                            >
+                                                <div className="lobby-game-icon">
+                                                    {getGameIcon(game)}
+                                                </div>
+                                                <div className="lobby-game-info">
+                                                    <div className="lobby-game-name">
+                                                        {game.id}
+                                                    </div>
+                                                    <div className="lobby-game-meta">Playing now</div>
+                                                </div>
+                                                {isHost && (
+                                                    <button
+                                                        className="lobby-delete-btn"
+                                                        onClick={(e) => handleDeleteGame(game.id, e)}
+                                                        title="Delete game"
+                                                    >
+                                                        <Trash2 size={16} color="white" strokeWidth={2.5} />
+                                                    </button>
+                                                )}
+                                                {isMyGame && (
+                                                    <ChevronRight size={20} color="white" strokeWidth={2.5} className="lobby-game-arrow" />
+                                                )}
                                             </div>
-                                            <div className="lobby-game-info">
-                                                <div className="lobby-game-name">{game.hostName} vs {game.guestName}</div>
-                                                <div className="lobby-game-meta">Playing now</div>
-                                            </div>
-                                            <div className="lobby-game-code">{game.id}</div>
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             </div>
                         )}

@@ -11,7 +11,16 @@ interface HandProps {
 
 export const Hand: React.FC<HandProps> = ({ hand, onPlayTile, isCurrentPlayer, validIndices = [] }) => {
     return (
-        <div className={`player-hand glass-panel ${isCurrentPlayer ? 'active' : ''}`}>
+        <div 
+            className={`player-hand glass-panel ${isCurrentPlayer ? 'active' : ''}`}
+            style={{
+                overflowX: 'auto',
+                overflowY: 'hidden',
+                WebkitOverflowScrolling: 'touch',
+                scrollbarWidth: 'thin',
+                scrollbarColor: 'rgba(255, 255, 255, 0.3) transparent'
+            }}
+        >
             {hand.map((domino, index) => (
                 <Tile
                     key={`${domino[0]}-${domino[1]}`}

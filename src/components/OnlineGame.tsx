@@ -24,6 +24,8 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
     const [opponentDisconnected, setOpponentDisconnected] = useState(false);
     const [optimisticState, setOptimisticState] = useState<GameState | null>(null);
     const [timeLeft, setTimeLeft] = useState<number | null>(null);
+    const [isDrawing, setIsDrawing] = useState(false);
+    const [isPassing, setIsPassing] = useState(false);
     const hasRecorded = React.useRef(false);
 
     // Subscribe to game updates
@@ -335,6 +337,7 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
         }
     };
 
+
     const handleSlotAction = async (index: number, action: 'add_bot' | 'remove_bot' | 'move_guest') => {
         if (!gameData || !user || user.uid !== gameData.hostId) return;
 
@@ -617,8 +620,14 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
     };
 
     const handleDraw = async () => {
+        if (isDrawing) return;
+        setIsDrawing(true);
+        
         const currentGameState = optimisticState || gameData?.gameState;
-        if (!currentGameState) return;
+        if (!currentGameState) {
+            setIsDrawing(false);
+            return;
+        }
 
         let currentMyPlayerIndex = 0;
         if (user.uid === gameData.hostId) {
@@ -629,7 +638,10 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
         }
         const currentIsMyTurn = currentGameState.currentPlayerIndex === currentMyPlayerIndex;
 
-        if (!currentIsMyTurn || currentGameState.deck.length === 0) return;
+        if (!currentIsMyTurn || currentGameState.deck.length === 0) {
+            setIsDrawing(false);
+            return;
+        }
 
         soundManager.playClick();
         const newState = drawTile(currentGameState, currentMyPlayerIndex);
@@ -643,12 +655,21 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
                 setOptimisticState(null);
                 setError('Failed to draw tile. Please try again.');
                 setTimeout(() => setError(null), 3000);
+            })
+            .finally(() => {
+                setIsDrawing(false);
             });
     };
 
     const handlePass = async () => {
+        if (isPassing) return;
+        setIsPassing(true);
+        
         const currentGameState = optimisticState || gameData?.gameState;
-        if (!currentGameState) return;
+        if (!currentGameState) {
+            setIsPassing(false);
+            return;
+        }
 
         let currentMyPlayerIndex = 0;
         if (user.uid === gameData.hostId) {
@@ -659,7 +680,10 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
         }
         const currentIsMyTurn = currentGameState.currentPlayerIndex === currentMyPlayerIndex;
 
-        if (!currentIsMyTurn) return;
+        if (!currentIsMyTurn) {
+            setIsPassing(false);
+            return;
+        }
 
         soundManager.playClick();
         const newState = passTurn(currentGameState);
@@ -673,6 +697,9 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
                 setOptimisticState(null);
                 setError('Failed to pass. Please try again.');
                 setTimeout(() => setError(null), 3000);
+            })
+            .finally(() => {
+                setIsPassing(false);
             });
     };
 
@@ -711,17 +738,23 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
         const player = gameState.players[playerIndex];
         const isActive = gameState.currentPlayerIndex === playerIndex;
         const isPassed = gameState.lastPassedPlayer === playerIndex;
+        const is2v2 = gameState.players.length === 4;
 
         // Determine panel class based on position
+        // For 1v1, top position should use 'opponent-panel', not 'player-panel-top'
         let panelClass = 'opponent-panel';
-        if (position === 'left') panelClass = 'player-panel-left';
-        if (position === 'right') panelClass = 'player-panel-right';
-        if (position === 'top') panelClass = 'player-panel-top';
+        if (is2v2) {
+            if (position === 'left') panelClass = 'player-panel-left';
+            if (position === 'right') panelClass = 'player-panel-right';
+            if (position === 'top') panelClass = 'player-panel-top';
+        }
+        // For 1v1, always use 'opponent-panel' regardless of position
 
         const isBot = gameData.slotConfig?.[playerIndex] === 'bot';
+        const isTopPanel = position === 'top' && is2v2;
 
         return (
-            <div className={`panel ${panelClass}`} key={playerIndex}>
+            <div className={`panel ${panelClass} ${isTopPanel ? 'horizontal-layout' : ''}`} key={playerIndex}>
                 <div className="panel-header">
                     <div className={`player-avatar-small ${isActive ? 'active-turn' : ''}`} style={{ background: isBot ? '#607d8b' : (isActive ? '#4caf50' : '#ff4081') }}>
                         {isBot ? getRobotIcon(player.name) : player.name.charAt(0)}
@@ -732,13 +765,17 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
                             {isPassed ? 'Passed' : isActive ? 'Thinking...' : 'Waiting'}
                         </span>
                     </div>
+                    {/* Back button for mobile - hidden on desktop */}
+                    <button className="btn-icon mobile-back-btn" onClick={onLeave} aria-label="Back">
+                        <ChevronLeft size={20} />
+                    </button>
                 </div>
                 {isPassed && (
                     <div className="pass-indicator">
                         <div className="pass-indicator-content">Passed</div>
                     </div>
                 )}
-                <div className={`opponent-hand-display ${position === 'left' || position === 'right' ? 'vertical' : ''}`}>
+                <div className="opponent-hand-display">
                     {player.hand.map((_, i) => (
                         <div key={i} className="opponent-tile-back-large" />
                     ))}
@@ -788,14 +825,6 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
                             <span className="status-text">{isMyTurn ? 'Your turn' : 'Waiting'}</span>
                         </div>
                     </div>
-
-                    {timeLeft !== null && (
-                        <div className={`timer-display ${timeLeft <= 5 ? 'timer-warning' : ''}`} style={{ position: 'absolute', top: -40, right: 0 }}>
-                            <Clock size={16} />
-                            <span>{timeLeft}s</span>
-                        </div>
-                    )}
-
                     <Hand
                         hand={myHand}
                         onPlayTile={handlePlayTile}
@@ -805,10 +834,12 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
                     <div className="player-actions-inline">
                         {isMyTurn && !hasValidMoves && (
                             canDraw ? (
-                                <button className="btn-action btn-draw" onClick={handleDraw}>Draw</button>
+                                <button className="btn-action btn-draw" onClick={handleDraw} disabled={isDrawing}>
+                                    {isDrawing ? 'Drawing...' : 'Draw'}
+                                </button>
                             ) : (
-                                <button className="btn-action btn-pass" onClick={handlePass}>
-                                    <X size={16} /> Pass
+                                <button className="btn-action btn-pass" onClick={handlePass} disabled={isPassing}>
+                                    <X size={16} /> {isPassing ? 'Passing...' : 'Pass'}
                                 </button>
                             )
                         )}
@@ -834,10 +865,12 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
                     <div className="player-actions">
                         {isMyTurn && !hasValidMoves && (
                             canDraw ? (
-                                <button className="btn-action btn-draw" onClick={handleDraw}>Draw</button>
+                                <button className="btn-action btn-draw" onClick={handleDraw} disabled={isDrawing}>
+                                    {isDrawing ? 'Drawing...' : 'Draw'}
+                                </button>
                             ) : (
-                                <button className="btn-action btn-pass" onClick={handlePass}>
-                                    <X size={16} /> Pass
+                                <button className="btn-action btn-pass" onClick={handlePass} disabled={isPassing}>
+                                    <X size={16} /> {isPassing ? 'Passing...' : 'Pass'}
                                 </button>
                             )
                         )}
@@ -879,7 +912,7 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
                 <div className="sidebar-header">
                     <div>
                         <h2 className="sidebar-title">Game Info</h2>
-                        <p className="sidebar-subtitle">Yard domino</p>
+                        <p className="sidebar-subtitle">Yard Dominoes</p>
                     </div>
                     <button className="btn-icon" onClick={onLeave}>
                         <ChevronLeft size={20} />
@@ -953,11 +986,30 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
             {is2v2 ? (
                 <>
                     {/* 2v2 Layout */}
-                    {renderPlayerPanelGeneric((myPlayerIndex + 2) % 4, 'top')}
-                    {renderPlayerPanelGeneric((myPlayerIndex + 1) % 4, 'left')}
-                    {renderBoardPanel()}
-                    {renderPlayerPanelGeneric((myPlayerIndex + 3) % 4, 'right')}
-                    {renderPlayerPanel()}
+                    <main className="game-main-2v2">
+                        {renderPlayerPanelGeneric((myPlayerIndex + 2) % 4, 'top')}
+                        {renderPlayerPanelGeneric((myPlayerIndex + 1) % 4, 'left')}
+                        {renderBoardPanel()}
+                        {renderPlayerPanelGeneric((myPlayerIndex + 3) % 4, 'right')}
+                        {renderPlayerPanel()}
+                        {/* Mobile rival hand count indicators - hidden on desktop */}
+                        <div className="rival-hand-count-left mobile-only">
+                            <div className="rival-hand-count-badge">
+                                {gameState.players[(myPlayerIndex + 1) % 4]?.hand.length || 0}
+                            </div>
+                            <div className="rival-hand-count-name">
+                                {gameState.players[(myPlayerIndex + 1) % 4]?.name || 'Rival'}
+                            </div>
+                        </div>
+                        <div className="rival-hand-count-right mobile-only">
+                            <div className="rival-hand-count-badge">
+                                {gameState.players[(myPlayerIndex + 3) % 4]?.hand.length || 0}
+                            </div>
+                            <div className="rival-hand-count-name">
+                                {gameState.players[(myPlayerIndex + 3) % 4]?.name || 'Rival'}
+                            </div>
+                        </div>
+                    </main>
                 </>
             ) : (
                 <main className="game-main">
@@ -1017,21 +1069,21 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
                             const winner = gameState.players.find(p => p.id === gameState.winner);
                             const is2v2 = gameState.players.length === 4;
 
-                            // Determine if current user won
+                            // Determine if current user won using myPlayerIndex for reliable detection
                             let playerWon = false;
-                            const currentPlayerSlot = gameState.players.findIndex(p => p.id === user?.uid);
 
                             if (is2v2) {
                                 const team1Score = gameState.players[0].score + gameState.players[2].score;
                                 const team2Score = gameState.players[1].score + gameState.players[3].score;
                                 // Check if user is on winning team
-                                if (currentPlayerSlot === 0 || currentPlayerSlot === 2) {
+                                if (myPlayerIndex === 0 || myPlayerIndex === 2) {
                                     playerWon = team1Score >= gameState.targetScore;
                                 } else {
                                     playerWon = team2Score >= gameState.targetScore;
                                 }
                             } else {
-                                playerWon = winner?.id === user?.uid;
+                                // For 1v1, check if the winner's ID matches the current player's ID
+                                playerWon = gameState.players[myPlayerIndex].id === gameState.winner;
                             }
 
                             if (playerWon) {
@@ -1041,19 +1093,40 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
                                     const team2Score = gameState.players[1].score + gameState.players[3].score;
                                     const winningTeam = team1Score >= gameState.targetScore ? 'Team Blue' : 'Team Green';
                                     const winningScore = Math.max(team1Score, team2Score);
+                                    const losingScore = Math.min(team1Score, team2Score);
+                                    
+                                    // Find teammate (human players only)
+                                    const teammateIndex = myPlayerIndex === 0 ? 2 : (myPlayerIndex === 2 ? 0 : (myPlayerIndex === 1 ? 3 : 1));
+                                    const teammate = gameState.players[teammateIndex];
+                                    const isTeammateHuman = !teammate.isBot && gameData.slotConfig?.[teammateIndex] !== 'bot';
+                                    
                                     return (
                                         <>
                                             <div style={{ fontSize: '4rem', marginBottom: '10px' }}>🎉</div>
                                             <h2 style={{ fontSize: '2.5rem', marginBottom: '10px', background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', fontWeight: 'bold' }}>
-                                                Victory!
+                                                Team Victory!
                                             </h2>
-                                            <p style={{ fontSize: '1.5rem', marginBottom: '20px', color: '#fff' }}>
+                                            <p style={{ fontSize: '1.5rem', marginBottom: '10px', color: '#fff' }}>
                                                 {winningTeam} Wins!
                                             </p>
+                                            {isTeammateHuman && (
+                                                <p style={{ fontSize: '1rem', marginBottom: '20px', color: 'rgba(255,255,255,0.8)' }}>
+                                                    Great teamwork with {teammate.name}!
+                                                </p>
+                                            )}
                                             <div style={{ background: 'rgba(255,255,255,0.1)', borderRadius: '12px', padding: '20px', marginBottom: '20px' }}>
-                                                <div style={{ fontSize: '0.9rem', opacity: 0.7, marginBottom: '8px' }}>Final Score</div>
-                                                <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#ffd700' }}>{winningScore}</div>
-                                                <div style={{ fontSize: '0.85rem', opacity: 0.6, marginTop: '5px' }}>Target: {gameState.targetScore}</div>
+                                                <div style={{ fontSize: '0.9rem', opacity: 0.7, marginBottom: '12px' }}>Final Scores</div>
+                                                <div style={{ display: 'flex', justifyContent: 'space-around', marginBottom: '10px' }}>
+                                                    <div>
+                                                        <div style={{ fontSize: '0.8rem', opacity: 0.6, marginBottom: '5px' }}>Your Team</div>
+                                                        <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#ffd700' }}>{winningScore}</div>
+                                                    </div>
+                                                    <div>
+                                                        <div style={{ fontSize: '0.8rem', opacity: 0.6, marginBottom: '5px' }}>Opponents</div>
+                                                        <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: 'rgba(255,255,255,0.6)' }}>{losingScore}</div>
+                                                    </div>
+                                                </div>
+                                                <div style={{ fontSize: '0.85rem', opacity: 0.6, marginTop: '10px' }}>Target: {gameState.targetScore}</div>
                                             </div>
                                             <button className="btn" style={{ fontSize: '1.1rem', padding: '12px 40px' }} onClick={onLeave}>Return to Lobby</button>
                                         </>
@@ -1084,7 +1157,12 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
                                     const team2Score = gameState.players[1].score + gameState.players[3].score;
                                     const winningTeam = team1Score >= gameState.targetScore ? 'Team Blue' : 'Team Green';
                                     const winningScore = Math.max(team1Score, team2Score);
-                                    const yourScore = (currentPlayerSlot === 0 || currentPlayerSlot === 2) ? team1Score : team2Score;
+                                    const yourScore = (myPlayerIndex === 0 || myPlayerIndex === 2) ? team1Score : team2Score;
+                                    
+                                    // Find teammate (human players only)
+                                    const teammateIndex = myPlayerIndex === 0 ? 2 : (myPlayerIndex === 2 ? 0 : (myPlayerIndex === 1 ? 3 : 1));
+                                    const teammate = gameState.players[teammateIndex];
+                                    const isTeammateHuman = !teammate.isBot && gameData.slotConfig?.[teammateIndex] !== 'bot';
 
                                     return (
                                         <>
@@ -1092,9 +1170,14 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
                                             <h2 style={{ fontSize: '2rem', marginBottom: '10px', color: '#fff', fontWeight: 'bold' }}>
                                                 Good Game!
                                             </h2>
-                                            <p style={{ fontSize: '1.2rem', marginBottom: '20px', color: 'rgba(255,255,255,0.8)' }}>
-                                                {winningTeam} wins this round
+                                            <p style={{ fontSize: '1.2rem', marginBottom: '10px', color: 'rgba(255,255,255,0.8)' }}>
+                                                {winningTeam} wins!
                                             </p>
+                                            {isTeammateHuman && (
+                                                <p style={{ fontSize: '1rem', marginBottom: '20px', color: 'rgba(255,255,255,0.7)' }}>
+                                                    You and {teammate.name} fought well together!
+                                                </p>
+                                            )}
                                             <div style={{ background: 'rgba(255,255,255,0.1)', borderRadius: '12px', padding: '20px', marginBottom: '15px' }}>
                                                 <div style={{ fontSize: '0.85rem', opacity: 0.7, marginBottom: '12px' }}>Final Scores</div>
                                                 <div style={{ display: 'flex', justifyContent: 'space-around', marginBottom: '10px' }}>
@@ -1103,7 +1186,7 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
                                                         <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>{yourScore}</div>
                                                     </div>
                                                     <div>
-                                                        <div style={{ fontSize: '0.8rem', opacity: 0.6, marginBottom: '5px' }}>Opponents</div>
+                                                        <div style={{ fontSize: '0.8rem', opacity: 0.6, marginBottom: '5px' }}>Winners</div>
                                                         <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#ffd700' }}>{winningScore}</div>
                                                     </div>
                                                 </div>
@@ -1116,8 +1199,11 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
                                         </>
                                     );
                                 } else {
-                                    const yourScore = gameState.players.find(p => p.id === user?.uid)?.score || 0;
-                                    const opponentScore = winner?.score || 0;
+                                    // 1v1 Loss - Show different message for loser
+                                    const yourScore = gameState.players[myPlayerIndex].score;
+                                    const opponentIndex = myPlayerIndex === 0 ? 1 : 0;
+                                    const opponentScore = gameState.players[opponentIndex].score;
+                                    const opponentName = gameState.players[opponentIndex].name;
 
                                     return (
                                         <>
@@ -1126,7 +1212,7 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
                                                 Good Game!
                                             </h2>
                                             <p style={{ fontSize: '1.2rem', marginBottom: '20px', color: 'rgba(255,255,255,0.8)' }}>
-                                                {winner?.name} wins this round
+                                                {opponentName} wins!
                                             </p>
                                             <div style={{ background: 'rgba(255,255,255,0.1)', borderRadius: '12px', padding: '20px', marginBottom: '15px' }}>
                                                 <div style={{ fontSize: '0.85rem', opacity: 0.7, marginBottom: '12px' }}>Final Scores</div>
@@ -1136,7 +1222,7 @@ export const OnlineGame: React.FC<OnlineGameProps> = ({ gameId, onLeave }) => {
                                                         <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>{yourScore}</div>
                                                     </div>
                                                     <div>
-                                                        <div style={{ fontSize: '0.8rem', opacity: 0.6, marginBottom: '5px' }}>Opponent</div>
+                                                        <div style={{ fontSize: '0.8rem', opacity: 0.6, marginBottom: '5px' }}>Winner</div>
                                                         <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#ffd700' }}>{opponentScore}</div>
                                                     </div>
                                                 </div>

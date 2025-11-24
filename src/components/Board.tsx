@@ -61,25 +61,32 @@ export const Board: React.FC<BoardProps> = ({ board, pendingMove, onSelectSide }
         const targetAspectRatio = (widthToUse && heightToUse) ? (widthToUse / heightToUse) : 1.77;
 
         // Calculate optimal tiles per row
-        // Better utilization of desktop width
-        // Horizontal tile width: 120px, gap: 4px, so ~124px per tile
-        // Account for padding and margins: use 90% of available width
-        const horizontalTileWidth = 120;
-        const gap = 4;
+        // Use mobile tile sizes when on mobile
+        const isMobile = widthToUse < 768;
+        const isDesktop = widthToUse >= 1024;
+
+        // Tile dimensions based on device type
+        // Reduced sizes for mobile to accommodate smaller screens
+        const horizontalTileWidth = isMobile ? 60 : 120;
+        const verticalTileWidth = isMobile ? 30 : 60;
+        const verticalTileHeight = isMobile ? 60 : 120;
+        const horizontalTileHeight = isMobile ? 30 : 60;
+        const gap = isMobile ? 2 : 4;
         const tileSpacing = horizontalTileWidth + gap;
-        const availableWidth = widthToUse * 0.9; // Use 90% of container width
+        const availableWidth = widthToUse * (isMobile ? 0.8 : 0.9); // Use 80% on mobile, 90% on desktop
         const maxPossibleTiles = Math.max(4, Math.floor(availableWidth / tileSpacing));
-        
+
         // For desktop, be more aggressive about using width
         // Calculate optimal based on aspect ratio but favor wider layouts on desktop
-        const isDesktop = widthToUse >= 1024;
-        const optimalTilesPerRow = isDesktop 
+        const optimalTilesPerRow = isDesktop
             ? Math.ceil(Math.sqrt(board.length * targetAspectRatio) * 1.2) // 20% more tiles on desktop
-            : Math.ceil(Math.sqrt(board.length * targetAspectRatio));
+            : isMobile
+                ? Math.max(3, Math.ceil(Math.sqrt(board.length * targetAspectRatio) * 0.8)) // Fewer tiles on mobile
+                : Math.ceil(Math.sqrt(board.length * targetAspectRatio));
 
         // Use the optimal count, but don't exceed the physical width limit
-        // On desktop, use more tiles per row (minimum 6-8), on mobile use 4-5
-        const minTilesPerRow = isDesktop ? 6 : 4;
+        // On desktop, use more tiles per row (minimum 6-8), on mobile use 3-4
+        const minTilesPerRow = isDesktop ? 6 : isMobile ? 3 : 4;
         const tilesPerRow = Math.min(maxPossibleTiles, Math.max(minTilesPerRow, optimalTilesPerRow));
 
         // Interface point (where the previous tile ended)
@@ -110,8 +117,9 @@ export const Board: React.FC<BoardProps> = ({ board, pendingMove, onSelectSide }
                 isVerticalOrientation = isDouble;
             }
 
-            const width = isVerticalOrientation ? 60 : 120;
-            const height = isVerticalOrientation ? 120 : 60;
+            // Use mobile tile sizes when on mobile
+            const width = isVerticalOrientation ? verticalTileWidth : horizontalTileWidth;
+            const height = isVerticalOrientation ? verticalTileHeight : horizontalTileHeight;
 
             let centerX = 0;
             let centerY = 0;
@@ -120,6 +128,10 @@ export const Board: React.FC<BoardProps> = ({ board, pendingMove, onSelectSide }
             const flip = !isVerticalOrientation && direction === -1;
 
             // Calculate Position to connect Input face to Interface
+            // Overlap values based on tile size (reduced for smaller mobile tiles)
+            const overlapVertical = isMobile ? 15 : 30;
+            const overlapHorizontal = isMobile ? 8 : 15;
+
             if (index === 0) {
                 // First tile, place at origin (or relative to it)
                 centerX = width / 2;
@@ -129,7 +141,7 @@ export const Board: React.FC<BoardProps> = ({ board, pendingMove, onSelectSide }
                     if (!prevIsVertical) {
                         // Just started vertical branch.
                         centerX = interfaceX;
-                        centerY = interfaceY + height / 2 - 30; // Overlap slightly?
+                        centerY = interfaceY + height / 2 - overlapVertical; // Overlap slightly?
                     } else {
                         // Continuing Vertical branch.
                         centerX = interfaceX;
@@ -139,8 +151,8 @@ export const Board: React.FC<BoardProps> = ({ board, pendingMove, onSelectSide }
                     // Horizontal Branch
                     if (prevIsVertical) {
                         // Just finished vertical branch.
-                        centerY = interfaceY + height / 2 - 30;
-                        centerX = interfaceX + direction * (width / 2 - 15);
+                        centerY = interfaceY + height / 2 - overlapVertical;
+                        centerX = interfaceX + direction * (width / 2 - overlapHorizontal);
                     } else {
                         // Normal Horizontal
                         if (direction === 1) {
@@ -234,10 +246,11 @@ export const Board: React.FC<BoardProps> = ({ board, pendingMove, onSelectSide }
         const contentHeight = positions.height;
 
         // Use actual container size with a safety margin
-        // On desktop, use more of the available space (95% vs 90%)
+        // On mobile use 80%, on desktop use 95%
         const isDesktop = containerSize.width >= 1024;
-        const widthMargin = isDesktop ? 0.95 : 0.9;
-        const heightMargin = isDesktop ? 0.95 : 0.9;
+        const isMobile = containerSize.width < 768;
+        const widthMargin = isDesktop ? 0.95 : (isMobile ? 0.8 : 0.9);
+        const heightMargin = isDesktop ? 0.95 : (isMobile ? 0.8 : 0.9);
         const availableWidth = containerSize.width * widthMargin;
         const availableHeight = containerSize.height * heightMargin;
 

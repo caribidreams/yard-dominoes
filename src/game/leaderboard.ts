@@ -38,15 +38,30 @@ export async function recordGameResult(gameData: GameRecord): Promise<void> {
             completedAt: serverTimestamp()
         });
 
+        // Import getUserProfile to fetch current photos
+        const { getUserProfile } = await import('../services/userService');
+
         // Update stats for each player
         for (const player of gameData.players) {
             if (player.id) {
+                // Try to get current photoURL from user profile
+                let photoURL: string | undefined = undefined;
+                try {
+                    const profile = await getUserProfile(player.id);
+                    if (profile?.photoURL) {
+                        photoURL = profile.photoURL;
+                    }
+                } catch (error) {
+                    console.warn(`Could not fetch profile for ${player.id}:`, error);
+                }
+
                 await updatePlayerStats(
                     player.id,
                     player.name,
                     gameData.gameType,
                     player.isWinner,
-                    player.score
+                    player.score,
+                    photoURL // Pass current photoURL
                 );
             }
         }
@@ -79,6 +94,16 @@ export async function updatePlayerStats(
                 lastUpdated: serverTimestamp(),
                 totalScore: increment(score)
             };
+
+            // Update displayName if provided
+            if (displayName) {
+                updates.displayName = displayName;
+            }
+
+            // Update photoURL if provided (always update to get latest photo)
+            if (photoURL !== undefined) {
+                updates.photoURL = photoURL;
+            }
 
             if (gameType === 'ai') {
                 updates.aiGames = increment(1);

@@ -20,9 +20,18 @@
     flex-direction: column;
     width: 60px;
     height: 120px;
+    min-width: 60px;
+    min-height: 120px;
+    max-width: 60px;
+    max-height: 120px;
     overflow: hidden;
     transition: all 0.3s ease;
     position: relative;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    flex-grow: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .domino-tile::before {
@@ -71,6 +80,8 @@
     justify-content: center;
     align-items: center;
     position: relative;
+    min-height: 0;
+    min-width: 0;
     z-index: 2;
 }
 
@@ -103,6 +114,15 @@
     /* Add gap for spacing */
     padding: 2px;
     box-sizing: border-box;
+    min-height: 100%;
+    min-width: 100%;
+    flex-shrink: 0;
+}
+
+/* Ensure blank faces (face-0) maintain the same size - grid structure ensures size */
+.face-0 {
+    min-height: 100%;
+    min-width: 100%;
 }
 
 .face .dot {
@@ -227,7 +247,14 @@
 .domino-tile.horizontal {
     width: 120px;
     height: 60px;
+    min-width: 120px;
+    min-height: 60px;
+    max-width: 120px;
+    max-height: 60px;
     flex-direction: row;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    flex-grow: 0;
 }
 
 .domino-tile.horizontal .domino-divider {
@@ -239,4 +266,80 @@
 .domino-tile.horizontal .domino-half {
     width: 50%;
     height: 100%;
+}
+
+/* Mobile tile optimizations */
+@media (max-width: 768px) {
+  /* Reduced tile sizes for mobile - optimized to fit 7 cards comfortably */
+  .domino-tile {
+    width: 40px !important;
+    height: 80px !important;
+    border-radius: 8px;
+    border-width: 1px;
+  }
+
+  .domino-tile.horizontal {
+    width: 80px !important;
+    height: 40px !important;
+  }
+
+  .domino-half {
+    padding: 3px;
+  }
+
+  .face .dot {
+    width: 4.5px;
+    height: 4.5px;
+  }
+
+  /* Better touch feedback */
+  .domino-tile:not(.disabled):active {
+    transform: scale(0.95);
+    transition: transform 0.1s ease;
+  }
+
+  /* Enhanced playable tile glow */
+  .domino-tile.playable-glow {
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.3),
+      0 0 0 2px rgba(255, 215, 0, 0.8) inset,
+      0 0 20px rgba(255, 215, 0, 0.6),
+      0 0 40px rgba(255, 215, 0, 0.4);
+    animation: playablePulse 2s ease-in-out infinite;
+  }
+
+  @keyframes playablePulse {
+    0%, 100% {
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.3),
+        0 0 0 2px rgba(255, 215, 0, 0.8) inset,
+        0 0 20px rgba(255, 215, 0, 0.6),
+        0 0 40px rgba(255, 215, 0, 0.4);
+    }
+    50% {
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.3),
+        0 0 0 2px rgba(255, 215, 0, 1) inset,
+        0 0 30px rgba(255, 215, 0, 0.8),
+        0 0 60px rgba(255, 215, 0, 0.6);
+    }
+  }
+}
+
+/* Small mobile - optimized for 7 cards */
+@media (max-width: 480px) {
+  .domino-tile {
+    width: 38px !important;
+    height: 76px !important;
+  }
+
+  .domino-tile.horizontal {
+    width: 76px !important;
+    height: 38px !important;
+  }
+
+  .face .dot {
+    width: 3.75px;
+    height: 3.75px;
+  }
 }

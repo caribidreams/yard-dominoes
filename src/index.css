@@ -554,9 +554,12 @@ body {
   flex-shrink: 0;
 }
 
+/* Quick Win 2: Ensure all touch targets meet 44x44px minimum */
 .lobby-delete-btn {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 8px;
   border: 1px solid rgba(255, 82, 82, 0.3);
   background: linear-gradient(135deg, rgba(255, 82, 82, 0.2), rgba(255, 82, 82, 0.1));
@@ -673,6 +676,15 @@ body {
   }
 }
 
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-15px);
+  }
+}
+
 /* Login Page - Liquid Glass */
 .login-container {
   width: 100%;
@@ -721,6 +733,10 @@ body {
   margin-bottom: 1.5rem;
   display: flex;
   justify-content: center;
+}
+
+.login-icon-wrapper img {
+  animation: bounce 2s ease-in-out infinite;
 }
 
 .login-domino-icon {
@@ -1024,6 +1040,10 @@ body {
   margin-bottom: 0.5rem;
 }
 
+.home-title-wrapper img {
+  animation: bounce 2s ease-in-out infinite;
+}
+
 .home-title {
   font-size: 5rem;
   font-weight: 800;
@@ -1208,6 +1228,31 @@ body {
   perspective: 1000px;
 }
 
+/* Allow tiles on the board to scale to their container size */
+.game-board .domino-tile {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+}
+
+/* Scale dots proportionally for board tiles on mobile */
+@media (max-width: 768px) {
+  .game-board .domino-tile .face .dot {
+    width: 4.5px !important;
+    height: 4.5px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .game-board .domino-tile .face .dot {
+    width: 3.75px !important;
+    height: 3.75px !important;
+  }
+}
+
 .player-hand {
   height: 100%;
   width: 100%;
@@ -1374,7 +1419,7 @@ body {
   left: -6px;
   right: -6px;
   bottom: -6px;
-  border-radius: 50%;
+  border-radius: 50% !important;
   background: linear-gradient(135deg,
       rgba(255, 215, 0, 0.5),
       rgba(255, 200, 0, 0.3),
@@ -1389,6 +1434,10 @@ body {
   z-index: -1;
   animation: activeTurnRing 2s ease-in-out infinite;
   pointer-events: none;
+  /* Ensure circular shape during animation */
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  aspect-ratio: 1 / 1;
 }
 
 @keyframes pulse-avatar {
@@ -1728,7 +1777,7 @@ body {
   left: -6px;
   right: -6px;
   bottom: -6px;
-  border-radius: 50%;
+  border-radius: 50% !important;
   background: linear-gradient(135deg,
       rgba(255, 215, 0, 0.5),
       rgba(255, 200, 0, 0.3),
@@ -1743,6 +1792,10 @@ body {
   z-index: -1;
   animation: activeTurnRing 2s ease-in-out infinite;
   pointer-events: none;
+  /* Ensure circular shape during animation */
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  aspect-ratio: 1 / 1;
 }
 
 @keyframes activeTurnPulse {
@@ -1765,11 +1818,13 @@ body {
   100% {
     opacity: 0.8;
     transform: scale(1);
+    border-radius: 50%;
   }
 
   50% {
     opacity: 1;
     transform: scale(1.1);
+    border-radius: 50%;
   }
 }
 
@@ -1832,6 +1887,19 @@ body {
   align-items: center;
   gap: 16px;
   margin-bottom: 16px;
+}
+
+/* Hide mobile back button on desktop */
+.mobile-back-btn {
+  display: none !important;
+}
+
+/* Ensure back button is hidden in all opponent panels on desktop */
+.opponent-panel .mobile-back-btn,
+.player-panel-top .mobile-back-btn,
+.player-panel-left .mobile-back-btn,
+.player-panel-right .mobile-back-btn {
+  display: none !important;
 }
 
 .panel-title-group h3 {
@@ -1937,6 +2005,22 @@ body {
   gap: 8px;
 }
 
+/* Mobile optimization for horizontal layout */
+@media (max-width: 768px) {
+  .horizontal-layout {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .horizontal-layout .panel-header {
+    gap: 6px;
+  }
+
+  .horizontal-layout .opponent-hand-display {
+    gap: 4px;
+  }
+}
+
 /* 2v2 Player Panel (bottom) - inline layout */
 .player-hand-wrapper-2v2 {
   display: flex;
@@ -1992,6 +2076,11 @@ body {
   /* Allow board to grow and shrink */
   min-height: 0;
   /* Allow flex shrinking */
+  /* Ensure panel background is applied */
+  background: rgba(0, 168, 255, 0.15) !important;
+  backdrop-filter: blur(20px) !important;
+  border-radius: 24px !important;
+  padding: 24px !important;
 }
 
 .panel-header-simple {
@@ -1999,6 +2088,10 @@ body {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 8px 12px;
 }
 
 .panel-header-simple h3 {
@@ -2621,4 +2714,2088 @@ body {
   background: linear-gradient(135deg, rgba(255, 193, 7, 0.4), rgba(255, 152, 0, 0.3));
   transform: translateY(-4px);
   box-shadow: 0 12px 32px rgba(255, 193, 7, 0.3);
+}
+
+/* ============================================
+   MOBILE OPTIMIZATIONS
+   ============================================ */
+
+/* Mobile breakpoint: 768px and below */
+@media (max-width: 768px) {
+  /* Quick Win 1: Touch action optimization for mobile */
+  /* Prevent double-tap zoom on all interactive elements */
+  button,
+  .btn,
+  .btn-action,
+  .btn-icon,
+  .btn-text,
+  .domino-tile,
+  .lobby-game-item,
+  .lobby-delete-btn,
+  .mobile-back-btn,
+  .card,
+  .game-card,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Home Page Mobile */
+  .home-container {
+    padding: 1rem;
+    max-width: 100%;
+    /* Remove max-width constraint on mobile */
+    width: 100%;
+  }
+
+  .home-header {
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  /* Logo and Title Wrapper Mobile */
+  .home-title-wrapper {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .home-title-wrapper img {
+    width: 100px !important;
+    height: 100px !important;
+  }
+
+  .home-title {
+    font-size: 3rem !important;
+    letter-spacing: -1px;
+  }
+
+  .home-subtitle {
+    font-size: 1rem;
+    margin-bottom: 2rem;
+    padding: 0 1rem;
+  }
+
+  /* Home Content - Allow full width on mobile */
+  .home-content {
+    align-items: stretch !important;
+    /* Change from center to stretch */
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .cards-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px;
+    max-width: 100% !important;
+    /* Force full width */
+    width: 100% !important;
+    /* Ensure full width */
+    margin: 0 !important;
+    /* Remove any auto margins */
+    padding: 0;
+    /* Remove any padding */
+  }
+
+  /* Reset grid-column properties for mobile - allow cards to stack */
+  .card-1v1,
+  .card-2v2 {
+    grid-column: 1 !important;
+    /* Force all cards to column 1 */
+  }
+
+  .card-online,
+  .card-settings,
+  .card-leaderboard {
+    grid-column: 1 !important;
+    /* Force full-width cards to column 1 */
+  }
+
+  .game-card {
+    min-height: 160px;
+    padding: 24px;
+    position: relative;
+    width: 100% !important;
+    /* Ensure cards take full width */
+    max-width: 100% !important;
+    box-sizing: border-box;
+    /* Include padding in width calculation */
+    margin: 0;
+    /* Remove any margins */
+  }
+
+  /* Live Badge Mobile */
+  .live-badge {
+    top: 16px;
+    right: 16px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+  }
+
+  .card-title {
+    font-size: 1.5rem;
+  }
+
+  .card-desc {
+    font-size: 0.9rem;
+    max-width: 100%;
+  }
+
+  .card-icon-wrapper {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+  }
+
+  /* Settings and Leaderboard Cards - Stack on Mobile */
+  .card-settings,
+  .card-leaderboard {
+    flex-direction: column !important;
+    align-items: flex-start;
+  }
+
+  .card-settings .card-icon-wrapper,
+  .card-leaderboard .card-icon-wrapper {
+    margin-bottom: 16px;
+    margin-right: 0;
+  }
+
+  .card-settings .card-content,
+  .card-leaderboard .card-content {
+    width: 100%;
+  }
+
+  /* Card Dots Mobile */
+  .card-dots {
+    bottom: 16px;
+    right: 16px;
+  }
+
+  /* Game Layout Mobile */
+  .game-container {
+    padding: 0;
+    height: 100vh;
+    height: 100dvh;
+    /* Dynamic viewport height for mobile */
+    overflow: hidden;
+  }
+
+  .game-layout,
+  .game-layout-2v2 {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 0;
+    padding: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Sidebar moved to bottom, very compact design - offscreen initially */
+  .game-sidebar {
+    order: 999;
+    margin-top: auto;
+    padding: 6px 8px;
+    border-radius: 12px 12px 0 0;
+    /* Increased height - more space for content */
+    height: auto !important;
+    min-height: 200px !important;
+    max-height: none !important;
+    overflow-y: visible !important;
+    /* Will be offscreen initially, user scrolls to see */
+    flex-shrink: 0;
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: min-content;
+    /* Rows only as tall as content */
+    gap: 4px;
+    align-items: start;
+    /* Override base flex layout */
+    flex-direction: row !important;
+  }
+
+  /* Compact sidebar header - full width */
+  .game-sidebar .sidebar-header {
+    grid-column: 1 / -1;
+    margin-bottom: 2px;
+    padding: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 20px;
+    height: auto;
+  }
+
+  /* Hide back button from sidebar on mobile */
+  .game-sidebar .sidebar-header .btn-icon {
+    display: none;
+  }
+
+  .game-sidebar .sidebar-title {
+    font-size: 0.7rem;
+    margin: 0;
+    line-height: 1;
+  }
+
+  .game-sidebar .sidebar-subtitle {
+    display: none;
+    /* Hide subtitle on mobile */
+  }
+
+  .game-sidebar .btn-icon {
+    width: 24px;
+    height: 24px;
+    padding: 2px;
+  }
+
+  /* Very compact info cards - grid layout - all same height */
+  .game-sidebar .info-card {
+    padding: 3px 5px;
+    margin-bottom: 4px;
+    /* Add padding between cards */
+    border-radius: 6px;
+    height: 50px;
+    /* Fixed height for all cards */
+    min-height: 50px;
+    max-height: 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .game-sidebar .card-label {
+    font-size: 0.5rem;
+    margin-bottom: 1px;
+    letter-spacing: 0.3px;
+    line-height: 1;
+  }
+
+  .game-sidebar .turn-value,
+  .game-sidebar .deck-value,
+  .game-sidebar .target-value {
+    font-size: 0.8rem;
+    line-height: 1;
+    margin: 0;
+  }
+
+  .game-sidebar .score-value {
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  .game-sidebar .score-row {
+    font-size: 0.55rem;
+    margin-bottom: 0;
+    gap: 4px;
+    line-height: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Scores card with multiple rows - adjust to fit fixed height */
+  .game-sidebar .info-card.scores-card {
+    justify-content: center;
+    gap: 2px;
+    padding: 2px 5px;
+  }
+
+  .game-sidebar .info-card.scores-card .card-label {
+    margin-bottom: 0;
+  }
+
+  /* Compact sidebar actions */
+  .game-sidebar .sidebar-actions {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    gap: 2px;
+    flex-direction: row;
+    justify-content: flex-start;
+    height: auto;
+    min-height: auto;
+  }
+
+  .game-sidebar .btn-text {
+    font-size: 0.6rem;
+    padding: 3px 5px;
+    min-height: 24px;
+    line-height: 1.1;
+  }
+
+  /* Reset button positioned to the left of screen on mobile - red style */
+  /* Position at bottom of screen, below info cards */
+  .game-sidebar .sidebar-actions .btn-text:first-child {
+    position: fixed !important;
+    left: 12px !important;
+    bottom: calc(6px + env(safe-area-inset-bottom)) !important;
+    /* Lower on screen */
+    z-index: 200 !important;
+    background: rgba(255, 82, 82, 0.9) !important;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    border-radius: 12px !important;
+    padding: 8px 12px !important;
+    min-height: 36px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    color: white !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+    flex: none !important;
+  }
+
+  .game-sidebar .sidebar-actions .btn-text:first-child:hover {
+    background: rgba(255, 82, 82, 1) !important;
+    transform: scale(1.05);
+  }
+
+  .game-sidebar .sidebar-actions .btn-text:first-child:active {
+    transform: scale(0.95);
+  }
+
+  /* Show Hints button positioned to the right of screen on mobile */
+  /* Position at bottom of screen, below info cards */
+  .game-sidebar .sidebar-actions .btn-text:last-child {
+    position: fixed !important;
+    right: 12px !important;
+    bottom: calc(6px + env(safe-area-inset-bottom)) !important;
+    /* Lower on screen */
+    z-index: 200 !important;
+    background: rgba(255, 215, 0, 0.9) !important;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    border-radius: 12px !important;
+    padding: 8px 12px !important;
+    min-height: 36px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    color: #333 !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+    flex: none !important;
+  }
+
+  .game-sidebar .sidebar-actions .btn-text:last-child:hover {
+    background: rgba(255, 215, 0, 1) !important;
+    transform: scale(1.05);
+  }
+
+  .game-sidebar .sidebar-actions .btn-text:last-child:active {
+    transform: scale(0.95);
+  }
+
+  /* Override base styles for mobile sidebar - already handled above */
+  .game-sidebar .sidebar-title {
+    font-size: 0.85rem !important;
+  }
+
+  .game-sidebar .info-card {
+    padding: 6px 8px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .game-sidebar .turn-value {
+    font-size: 1rem !important;
+  }
+
+  .game-sidebar .deck-value {
+    font-size: 1rem !important;
+  }
+
+  .game-sidebar .score-value {
+    font-size: 0.9rem !important;
+  }
+
+  .game-sidebar .target-value {
+    font-size: 1rem !important;
+  }
+
+  /* 1v1 Layout Mobile */
+  .game-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-height: 0;
+    flex: 0 0 100vh;
+    flex: 0 0 100dvh;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    order: 1;
+    width: 100%;
+  }
+
+  /* Opponent Panel - More Compact */
+  .opponent-panel {
+    height: 60px;
+    padding: 8px 12px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .opponent-panel .panel-header {
+    margin-bottom: 0;
+    gap: 8px;
+    width: 100%;
+    justify-content: center;
+    position: relative;
+    flex: 1;
+    padding-left: 40px; /* Space for back button */
+  }
+
+  /* Back button in opponent panel - visible on mobile, positioned top left */
+  .opponent-panel {
+    position: relative;
+  }
+  
+  .opponent-panel .mobile-back-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .opponent-panel .mobile-back-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+  }
+
+  .opponent-panel .mobile-back-btn:active {
+    transform: scale(0.95);
+  }
+
+  .opponent-panel .player-avatar-small {
+    width: 36px;
+    height: 36px;
+  }
+
+  .opponent-panel .panel-title-group h3 {
+    font-size: 0.9rem;
+  }
+
+  .opponent-panel .status-text {
+    font-size: 0.7rem;
+  }
+
+  .opponent-hand-display {
+    gap: 3px;
+  }
+
+  .opponent-tile-back-large {
+    width: 20px;
+    height: 40px;
+  }
+
+  /* Board Panel - Enhanced */
+  .board-panel {
+    flex: 1;
+    min-height: 0;
+    padding: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+    /* Ensure background is maintained on mobile */
+    background: rgba(0, 168, 255, 0.15) !important;
+    backdrop-filter: blur(20px) !important;
+    border-radius: 24px !important;
+  }
+
+  .board-panel .panel-header-simple {
+    padding: 8px;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .board-panel .panel-header-simple h3 {
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  /* Move Badge - Floating and Prominent */
+  .move-badge {
+    background: rgba(255, 215, 0, 0.3);
+    backdrop-filter: blur(10px);
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border: 1px solid rgba(255, 215, 0, 0.5);
+    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+  }
+
+  .board-container {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px;
+    /* Better board visibility */
+  }
+
+  /* Ensure board tiles scale to container on mobile */
+  .game-board .domino-tile {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+  }
+
+  /* Board Footer - Floating Badge Style */
+  .board-footer {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(10px);
+    padding: 6px 12px;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    opacity: 0.9;
+    z-index: 10;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  /* Player Panel - Optimized */
+  .player-panel {
+    height: auto;
+    min-height: 160px;
+    max-height: 180px;
+    padding: 10px;
+    flex-shrink: 0;
+    /* Keep rounded edges */
+    border-radius: 16px;
+  }
+
+  .player-panel .panel-header {
+    margin-bottom: 8px;
+    gap: 10px;
+  }
+
+  .player-panel .player-avatar-small {
+    width: 40px;
+    height: 40px;
+  }
+
+  .player-panel .panel-title-group h3 {
+    font-size: 1rem;
+  }
+
+  .player-panel .status-text {
+    font-size: 0.8rem;
+  }
+
+  /* Player Hand - Horizontal Scrollable with Fixed Tile Sizes */
+  .player-hand-wrapper {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    /* Allow shrinking */
+    /* Ensure rounded edges are maintained on the container */
+    border-radius: 16px;
+  }
+
+  /* Override glass-panel width constraint for player hand */
+  .player-hand.glass-panel {
+    width: max-content !important;
+    max-width: none !important;
+    min-width: 100% !important;
+  }
+
+  .player-hand {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 6px;
+    /* Reduced gap to fit 7 cards better */
+    padding: 8px 16px;
+    /* Equal padding on both sides for centering */
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    position: relative;
+    width: max-content !important;
+    /* Allow content to determine width */
+    min-width: 100% !important;
+    /* At least full width */
+    height: auto !important;
+    /* Prevent tiles from shrinking */
+    flex-wrap: nowrap !important;
+    align-items: center;
+    justify-content: center !important;
+    /* Center the cards in the player hand */
+    box-sizing: content-box;
+    /* Don't include padding in width calculation */
+    /* Rounded edges for the player hand panel container */
+    border-radius: 16px !important;
+  }
+
+  /* Ensure tiles maintain fixed size - optimized for 7 cards to fit comfortably */
+  .player-hand .domino-tile {
+    flex-shrink: 0 !important;
+    flex-grow: 0 !important;
+    width: 40px !important;
+    height: 80px !important;
+    min-width: 40px !important;
+    min-height: 80px !important;
+    max-width: 40px !important;
+    max-height: 80px !important;
+  }
+
+  .player-hand .domino-tile.horizontal {
+    width: 80px !important;
+    height: 40px !important;
+    min-width: 80px !important;
+    min-height: 40px !important;
+    max-width: 80px !important;
+    max-height: 40px !important;
+  }
+
+  .player-hand::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .player-hand::-webkit-scrollbar-thumb {
+    background: rgba(255, 215, 0, 0.6);
+    border-radius: 3px;
+  }
+
+  .player-hand::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+  }
+
+  /* Tile snap scrolling */
+  .player-hand>* {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+
+  /* Hand Scroll Indicator */
+  .player-hand-wrapper::after {
+    content: '← Scroll →';
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.7rem;
+    opacity: 0.6;
+    color: white;
+    pointer-events: none;
+    animation: fadeInOut 3s ease-in-out infinite;
+  }
+
+  @keyframes fadeInOut {
+
+    0%,
+    100% {
+      opacity: 0.3;
+    }
+
+    50% {
+      opacity: 0.8;
+    }
+  }
+
+  /* 2v2 Layout Mobile - Optimized similar to 1v1 */
+  .game-layout-2v2 {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 0;
+    padding: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  /* 2v2 Game Main - same as 1v1 game-main - MOBILE ONLY */
+  .game-main-2v2 {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-height: 0;
+    flex: 0 0 100vh;
+    flex: 0 0 100dvh;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    order: 1;
+    width: 100%;
+  }
+
+}
+
+/* Desktop: Restore normal 2v2 grid layout - wrapper doesn't interfere */
+@media (min-width: 769px) {
+  /* Hide mobile-only rival hand count indicators on desktop */
+  .game-layout-2v2 .rival-hand-count-left.mobile-only,
+  .game-layout-2v2 .rival-hand-count-right.mobile-only {
+    display: none !important;
+  }
+
+  .game-main-2v2 {
+    display: contents !important;
+    /* Acts as if wrapper doesn't exist on desktop */
+    flex: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    order: 0 !important;
+    width: auto !important;
+    min-height: 0 !important;
+  }
+
+  /* Restore original desktop 2v2 grid layout */
+  .game-layout-2v2 {
+    display: grid !important;
+    grid-template-columns: 280px 200px 1fr 200px !important;
+    grid-template-rows: minmax(120px, 120px) minmax(0, 1fr) minmax(150px, 180px) !important;
+    gap: 16px !important;
+    padding: 16px 16px 24px 16px !important;
+    overflow: hidden !important;
+    height: 100vh !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    align-items: start !important;
+    /* Reset mobile flex layout */
+    flex-direction: row !important;
+    min-height: auto !important;
+    position: relative !important;
+  }
+
+  /* Restore desktop panel positions - override mobile styles */
+  .game-layout-2v2 .player-panel-top {
+    grid-column: 2 / 5 !important;
+    grid-row: 1 !important;
+    height: 120px !important;
+    order: 0 !important;
+    flex: none !important;
+    min-height: auto !important;
+    max-height: none !important;
+  }
+
+  .game-layout-2v2 .board-panel {
+    grid-column: 3 !important;
+    grid-row: 2 !important;
+    order: 0 !important;
+    flex: none !important;
+    height: auto !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    align-self: stretch !important;
+  }
+
+  .game-layout-2v2 .player-hand-wrapper-2v2 {
+    grid-column: 2 / 5 !important;
+    grid-row: 3 !important;
+    order: 0 !important;
+    flex: none !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: 200px !important;
+    align-self: end !important;
+  }
+
+  .game-layout-2v2 .player-panel-left {
+    display: flex !important;
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    order: 0 !important;
+    flex: none !important;
+    height: 90% !important;
+    align-self: stretch !important;
+  }
+
+  .game-layout-2v2 .player-panel-right {
+    display: flex !important;
+    grid-column: 4 !important;
+    grid-row: 2 !important;
+    order: 0 !important;
+    flex: none !important;
+    height: 90% !important;
+    align-self: stretch !important;
+  }
+
+  .game-layout-2v2 .game-sidebar {
+    grid-column: 1 !important;
+    grid-row: 1 / -1 !important;
+    order: 0 !important;
+    margin-top: 0 !important;
+    height: 100% !important;
+    max-height: calc(100vh - 32px) !important;
+    width: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 12px !important;
+    border-radius: 16px !important;
+    /* Reset ALL mobile sidebar styles */
+    grid-template-columns: 1fr !important;
+    grid-auto-rows: auto !important;
+    gap: 12px !important;
+    min-height: auto !important;
+    overflow-y: auto !important;
+    /* Reset mobile compact styles */
+    flex-shrink: 1 !important;
+    box-sizing: border-box !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    align-items: stretch !important;
+  }
+
+  /* Reset mobile sidebar child styles on desktop */
+  .game-layout-2v2 .game-sidebar .sidebar-header {
+    grid-column: auto !important;
+    margin-bottom: 16px !important;
+    padding: 0 !important;
+    min-height: auto !important;
+  }
+
+  .game-layout-2v2 .game-sidebar .info-card {
+    padding: 12px !important;
+    margin-bottom: 12px !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+  }
+
+  .game-layout-2v2 .game-sidebar .sidebar-actions {
+    grid-column: auto !important;
+    margin-top: 16px !important;
+    gap: 12px !important;
+    flex-direction: column !important;
+  }
+
+  .game-layout-2v2 .game-sidebar .sidebar-actions .btn-text {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    font-size: 0.9rem !important;
+    padding: 8px 16px !important;
+    min-height: auto !important;
+  }
+
+
+}
+
+@media (max-width: 768px) {
+
+  /* Sidebar moved below player hand for 2v2 mobile - collapsed offscreen - same as 1v1 */
+  .game-layout-2v2 .game-sidebar {
+    order: 999;
+    margin-top: auto;
+    padding: 6px 8px !important;
+    border-radius: 12px 12px 0 0 !important;
+    /* Full width */
+    width: 100% !important;
+    max-width: 100% !important;
+    /* Increased height - more space for content */
+    height: auto !important;
+    min-height: 200px !important;
+    max-height: none !important;
+    overflow-y: visible !important;
+    /* Override desktop grid positioning */
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    position: relative !important;
+    /* Will be offscreen initially, user scrolls to see */
+    flex-shrink: 0 !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    grid-auto-rows: min-content !important;
+    gap: 4px !important;
+    align-items: start !important;
+    flex-direction: row !important;
+    /* Ensure full width and proper box sizing */
+    box-sizing: border-box !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    /* Sidebar appears after the 100vh game area */
+  }
+
+  /* Top opponent panel - compact - part of fixed 100vh game area */
+  .game-layout-2v2 .player-panel-top {
+    grid-column: 1;
+    grid-row: 1;
+    order: 0 !important;
+    flex: 0 0 60px !important;
+    height: 60px !important;
+    min-height: 60px !important;
+    max-height: 60px !important;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Override horizontal-layout styles on mobile to match 1v1 opponent panel */
+  .game-layout-2v2 .player-panel-top.horizontal-layout {
+    justify-content: space-between !important;
+  }
+
+  .game-layout-2v2 .player-panel-top .panel-header {
+    margin-bottom: 0;
+    gap: 8px;
+    width: 100%;
+    justify-content: center;
+    position: relative;
+    flex: 1;
+    padding-left: 40px; /* Space for back button */
+  }
+
+  /* Override horizontal-layout panel-header styles on mobile */
+  .game-layout-2v2 .player-panel-top.horizontal-layout .panel-header {
+    flex-shrink: 0;
+    flex: 1 !important;
+    padding-left: 40px; /* Space for back button */
+  }
+
+  .game-layout-2v2 .player-panel-top .player-avatar-small {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  .game-layout-2v2 .player-panel-top .panel-title-group {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .game-layout-2v2 .player-panel-top .panel-title-group h3 {
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  .game-layout-2v2 .player-panel-top .status-text {
+    font-size: 0.7rem;
+  }
+
+  .game-layout-2v2 .player-panel-top .opponent-hand-display {
+    gap: 3px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  /* Override horizontal-layout opponent-hand-display styles on mobile */
+  .game-layout-2v2 .player-panel-top.horizontal-layout .opponent-hand-display {
+    margin: 0;
+    margin-left: auto !important;
+  }
+
+  .game-layout-2v2 .player-panel-top .opponent-tile-back-large {
+    width: 20px;
+    height: 40px;
+  }
+
+  /* Back button in top panel for 2v2 mobile - positioned top left */
+  .game-layout-2v2 .player-panel-top {
+    position: relative;
+  }
+  
+  .game-layout-2v2 .player-panel-top .mobile-back-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .game-layout-2v2 .player-panel-top .mobile-back-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+  }
+
+  .game-layout-2v2 .player-panel-top .mobile-back-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* Hide side panels on mobile */
+  .game-layout-2v2 .player-panel-left,
+  .game-layout-2v2 .player-panel-right {
+    display: none !important;
+  }
+
+  /* Board panel - takes main space - part of fixed 100vh game area */
+  .game-layout-2v2 .board-panel {
+    grid-column: 1;
+    grid-row: 2;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    padding: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    width: 85%;
+    margin: 0 auto;
+    order: 1 !important;
+    height: 100%;
+    position: relative;
+    /* Ensure background is maintained on mobile - match 1v1 */
+    background: rgba(0, 168, 255, 0.15) !important;
+    backdrop-filter: blur(20px) !important;
+    border-radius: 24px !important;
+    /* Height will be: 100vh - 60px (top) - 180px (hand) = remaining space */
+    max-height: calc(100vh - 60px - 180px) !important;
+    max-height: calc(100dvh - 60px - 180px) !important;
+  }
+
+  .game-layout-2v2 .board-panel .board-container {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px;
+    /* Better board visibility - match 1v1 mobile */
+  }
+
+  /* Player hand wrapper - bottom of screen - part of fixed 100vh game area */
+  /* Match player-panel-bottom styling on mobile */
+  .game-layout-2v2 .player-hand-wrapper-2v2 {
+    grid-column: 1;
+    grid-row: 3;
+    order: 2 !important;
+    height: auto;
+    min-height: 160px;
+    max-height: 180px;
+    padding: 16px 10px 10px 10px;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, rgba(0, 180, 255, 0.2), rgba(0, 140, 255, 0.2));
+    width: 100%;
+    border-radius: 16px;
+    /* Keep rounded edges - match player-panel */
+    /* Not sticky - allows sidebar to be scrollable below it, same as 1v1 */
+    position: relative;
+    z-index: 10;
+  }
+
+  /* Create a wrapper effect: top panel + board + player hand = 100vh, sidebar below */
+  .game-layout-2v2 .player-panel-top,
+  .game-layout-2v2 .board-panel,
+  .game-layout-2v2 .player-hand-wrapper-2v2 {
+    /* These three together should equal 100vh, making sidebar scrollable */
+  }
+
+  /* Mobile-only rival hand count indicators - hidden on desktop */
+  .mobile-only {
+    display: none;
+  }
+
+  /* Rival hand count indicators for mobile 2v2 - show on mobile */
+  .game-layout-2v2 .rival-hand-count-left.mobile-only,
+  .game-layout-2v2 .rival-hand-count-right.mobile-only {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .game-layout-2v2 .rival-hand-count-left {
+    left: 8px;
+  }
+
+  .game-layout-2v2 .rival-hand-count-right {
+    right: 8px;
+  }
+
+  .game-layout-2v2 .rival-hand-count-badge {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  .game-layout-2v2 .rival-hand-count-name {
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: white;
+    text-align: center;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Player info inline - compact */
+  .game-layout-2v2 .player-info-inline {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .game-layout-2v2 .player-info-inline .player-avatar-small {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+
+  .game-layout-2v2 .player-info-inline .panel-title-group h3 {
+    font-size: 1rem;
+  }
+
+  .game-layout-2v2 .player-info-inline .status-text {
+    font-size: 0.8rem;
+  }
+
+  /* Player hand in 2v2 - horizontal scrollable with fixed tile sizes */
+  .game-layout-2v2 .player-hand-wrapper-2v2 .player-hand {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 6px;
+    padding: 8px 16px;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    width: max-content !important;
+    min-width: 100% !important;
+    height: auto !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    justify-content: center !important;
+    box-sizing: content-box;
+    border-radius: 16px;
+  }
+
+  /* Add padding above and below for glass-panel in 2v2 mobile */
+  .game-layout-2v2 .player-hand-wrapper-2v2 .player-hand.glass-panel {
+    padding: 55px !important;
+  }
+
+  /* Ensure tiles maintain fixed size in 2v2 */
+  .game-layout-2v2 .player-hand-wrapper-2v2 .player-hand .domino-tile {
+    flex-shrink: 0 !important;
+    flex-grow: 0 !important;
+    width: 40px !important;
+    height: 80px !important;
+    min-width: 40px !important;
+    min-height: 80px !important;
+    max-width: 40px !important;
+    max-height: 80px !important;
+  }
+
+  .game-layout-2v2 .player-hand-wrapper-2v2 .player-hand .domino-tile.horizontal {
+    width: 80px !important;
+    height: 40px !important;
+    min-width: 80px !important;
+    min-height: 40px !important;
+    max-width: 80px !important;
+    max-height: 40px !important;
+  }
+
+  /* Player actions inline - pass/draw button on the right */
+  .game-layout-2v2 .player-actions-inline {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .game-layout-2v2 .player-actions-inline .btn-action {
+    padding: 14px 20px;
+    font-size: 1rem;
+    min-height: 44px;
+  }
+
+  /* Show rival hand count indicators on mobile */
+  .game-layout-2v2 .rival-hand-count-left.mobile-only,
+  .game-layout-2v2 .rival-hand-count-right.mobile-only {
+    display: flex !important;
+  }
+
+  .player-info-inline {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .player-actions-inline {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Tiles - Reduced sizes (defined in TileStyles.css) */
+  /* Tile sizes are now 50px x 100px (vertical) and 100px x 50px (horizontal) */
+
+  /* Buttons - Larger touch targets */
+  .btn,
+  .btn-action {
+    padding: 14px 20px;
+    font-size: 1rem;
+    min-height: 44px;
+    /* iOS recommended touch target */
+  }
+
+  .btn-icon {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .btn-text {
+    padding: 12px;
+    font-size: 1rem;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Modals Mobile */
+  .modal-overlay {
+    padding: 1rem;
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+
+  .glass-panel {
+    max-width: 100%;
+    width: 100%;
+    padding: 24px;
+    margin: auto;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  /* Override glass-panel width for player hand to allow horizontal scrolling */
+  .player-hand.glass-panel {
+    width: max-content !important;
+    max-width: none !important;
+    min-width: 100% !important;
+    padding: 8px 16px !important;
+    /* Equal padding on both sides for centering */
+    margin: 0 !important;
+    max-height: none !important;
+    overflow-y: hidden !important;
+    /* Rounded edges for the player hand panel container */
+    border-radius: 16px !important;
+    /* Ensure rounded edges are visible - overflow-x allows scrolling but maintains border radius */
+    overflow-x: auto !important;
+  }
+
+  /* Lobby Mobile */
+  .lobby-container {
+    padding: 1rem;
+    /* Add safe area insets */
+    padding-top: calc(1rem + env(safe-area-inset-top));
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    padding-left: calc(1rem + env(safe-area-inset-left));
+    padding-right: calc(1rem + env(safe-area-inset-right));
+  }
+
+  .lobby-panel {
+    padding: 1.5rem;
+    border-radius: 24px;
+  }
+
+  /* Waiting Room Mobile - Team Picker */
+  .waiting-room {
+    padding: 1rem;
+    min-height: 100vh;
+    justify-content: flex-start;
+    padding-top: 2rem;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .waiting-header {
+    margin-bottom: 2rem;
+    width: 100%;
+  }
+
+  .waiting-header h2 {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .game-code-display {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .game-code-display span {
+    font-size: 1rem;
+  }
+
+  .game-code-display .code {
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+  }
+
+  .slots-container {
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .team-group {
+    width: 90%;
+    max-width: 400px;
+    padding: 1rem;
+    border-radius: 16px;
+    margin: 0 auto;
+  }
+
+  .team-title {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .team-slots {
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .player-slot {
+    width: 85%;
+    max-width: 320px;
+    height: auto;
+    min-height: 160px;
+    padding: 1rem;
+    margin: 0 auto;
+  }
+
+  .slot-icon {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 1rem;
+  }
+
+  .slot-name {
+    font-size: 1rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .slot-status {
+    font-size: 0.8rem;
+  }
+
+  .waiting-footer {
+    width: 100%;
+    padding: 1rem 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .start-game-btn {
+    width: 80%;
+    max-width: 300px;
+    padding: 16px;
+    font-size: 1.1rem;
+  }
+
+  .waiting-message {
+    width: 100%;
+    text-align: center;
+    padding: 1rem;
+    font-size: 1rem;
+  }
+
+  .lobby-title {
+    font-size: 2rem;
+  }
+
+  .lobby-code-input {
+    font-size: 1.2rem;
+    padding: 14px;
+    letter-spacing: 2px;
+    min-height: 56px; /* Slightly larger for better touch */
+  }
+
+  .lobby-game-code-large {
+    font-size: 2rem;
+    letter-spacing: 4px;
+    padding: 1rem;
+  }
+
+  /* Login Mobile */
+  .login-container {
+    padding: 1rem;
+  }
+
+  .login-panel {
+    padding: 2rem 1.5rem;
+  }
+
+  .login-title {
+    font-size: 2rem;
+  }
+
+  .login-features {
+    flex-direction: row;
+    gap: 0.75rem;
+    justify-content: space-around;
+  }
+
+  .login-feature-item {
+    flex: 1;
+    gap: 6px;
+  }
+
+  .login-feature-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .login-feature-label {
+    font-size: 0.75rem;
+  }
+
+  /* User Pill Mobile */
+  .user-pill {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+
+  .user-avatar-small {
+    width: 28px;
+    height: 28px;
+  }
+
+  .logout-btn,
+  .signin-btn {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+  }
+
+  /* Board Footer Mobile */
+  .board-footer {
+    flex-direction: row;
+    gap: 12px;
+    font-size: 0.75rem;
+    margin-top: 8px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Pass Indicator Mobile */
+  .pass-indicator {
+    right: -80px;
+    font-size: 0.8rem;
+  }
+
+  .pass-indicator-content {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+  }
+
+  /* Sidebar Actions Mobile */
+  .sidebar-actions {
+    gap: 8px;
+  }
+
+  /* Opponent Hand Display Mobile */
+  .opponent-hand-display {
+    gap: 4px;
+  }
+
+  .opponent-tile-back-large {
+    width: 24px;
+    height: 48px;
+  }
+
+  /* Player Panel Header Mobile */
+  .panel-header {
+    gap: 12px;
+  }
+
+  .panel-title-group h3 {
+    font-size: 1rem;
+  }
+
+  .status-text {
+    font-size: 0.75rem;
+  }
+
+  /* ============================================
+     COMPREHENSIVE MOBILE ENHANCEMENTS
+     ============================================ */
+
+  /* Enhanced Status Indicators */
+  .player-avatar-small.active-turn {
+    animation: activeTurnPulseMobile 2s ease-in-out infinite;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.6), 0 0 40px rgba(255, 215, 0, 0.4);
+  }
+
+  @keyframes activeTurnPulseMobile {
+
+    0%,
+    100% {
+      transform: scale(1);
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.6), 0 0 40px rgba(255, 215, 0, 0.4);
+    }
+
+    50% {
+      transform: scale(1.1);
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 0 60px rgba(255, 215, 0, 0.6);
+    }
+  }
+
+  /* Panel Refinements */
+  .panel {
+    border-radius: 16px;
+  }
+
+  /* Safe Area Insets for Notched Devices */
+  .game-container {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Improved Contrast */
+  .panel-title-group h3,
+  .status-text {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Action Buttons Enhancement */
+  .btn-action {
+    min-height: 44px;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+    border-radius: 12px;
+  }
+
+  .btn-pass,
+  .btn-draw {
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Player Actions Inline - Better Spacing */
+  .player-actions-inline {
+    gap: 8px;
+  }
+
+  .player-actions-inline .btn-action {
+    flex: 1;
+    min-width: 100px;
+  }
+
+  /* Board Panel Header - More Compact */
+  .board-panel .panel-header-simple {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    margin-bottom: 4px;
+  }
+
+  /* Panel Footer Text - Hidden on Mobile */
+  .panel-footer-text {
+    display: none;
+  }
+
+  /* Enhanced Visual Feedback for Playable Tiles */
+  .playable-glow {
+    position: relative;
+  }
+
+  .playable-glow::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 200, 0, 0.2));
+    z-index: -1;
+    animation: glowPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+
+    0%,
+    100% {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+  }
+
+  /* Touch Target Improvements */
+  .btn-icon {
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Small Mobile: 480px and below */
+@media (max-width: 480px) {
+  .home-title-wrapper img {
+    width: 90px !important;
+    height: 90px !important;
+  }
+
+  .home-title {
+    font-size: 2.5rem !important;
+  }
+
+  .home-subtitle {
+    font-size: 0.9rem;
+  }
+
+  .cards-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .game-card {
+    min-height: 140px;
+    padding: 20px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .card-title {
+    font-size: 1.3rem;
+  }
+
+  .card-desc {
+    font-size: 0.85rem;
+  }
+
+  .card-icon-wrapper {
+    width: 40px;
+    height: 40px;
+  }
+
+  .live-badge {
+    top: 12px;
+    right: 12px;
+    padding: 3px 10px;
+    font-size: 0.7rem;
+  }
+
+  /* Tiles already reduced in TileStyles.css - 45px x 90px */
+
+  .lobby-title,
+  .login-title {
+    font-size: 1.75rem;
+  }
+
+  .game-sidebar {
+    padding: 12px;
+  }
+
+  .info-card {
+    padding: 10px;
+  }
+}
+
+/* Desktop: Restore normal 2v2 grid layout - wrapper doesn't interfere */
+@media (min-width: 769px) {
+  /* Hide mobile-only rival hand count indicators on desktop */
+  .game-layout-2v2 .rival-hand-count-left.mobile-only,
+  .game-layout-2v2 .rival-hand-count-right.mobile-only {
+    display: none !important;
+  }
+
+  .game-main-2v2 {
+    display: contents !important;
+    /* Acts as if wrapper doesn't exist on desktop */
+    flex: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    order: 0 !important;
+    width: auto !important;
+    min-height: 0 !important;
+  }
+
+  /* Restore original desktop 2v2 grid layout */
+  .game-layout-2v2 {
+    display: grid !important;
+    grid-template-columns: 280px 200px 1fr 200px !important;
+    grid-template-rows: minmax(120px, 120px) minmax(0, 1fr) minmax(150px, 180px) !important;
+    gap: 16px !important;
+    padding: 16px 16px 24px 16px !important;
+    overflow: hidden !important;
+    height: 100vh !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    align-items: start !important;
+    /* Reset mobile flex layout */
+    flex-direction: row !important;
+    min-height: auto !important;
+    position: relative !important;
+  }
+
+  /* Restore desktop panel positions - override mobile styles */
+  .game-layout-2v2 .player-panel-top {
+    grid-column: 2 / 5 !important;
+    grid-row: 1 !important;
+    height: 120px !important;
+    order: 0 !important;
+    flex: none !important;
+    min-height: auto !important;
+    max-height: none !important;
+  }
+
+  .game-layout-2v2 .board-panel {
+    grid-column: 3 !important;
+    grid-row: 2 !important;
+    order: 0 !important;
+    flex: none !important;
+    height: auto !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    align-self: stretch !important;
+    position: relative !important;
+    z-index: 3 !important;
+    overflow: hidden !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .game-layout-2v2 .player-hand-wrapper-2v2 {
+    grid-column: 2 / 5 !important;
+    grid-row: 3 !important;
+    order: 0 !important;
+    flex: none !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: 200px !important;
+    align-self: end !important;
+    /* Restore desktop layout */
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    overflow: hidden !important;
+    padding: 12px 8px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    position: relative !important;
+    z-index: 8 !important;
+    margin-bottom: 0 !important;
+    margin-top: 0 !important;
+    /* Restore desktop background and styling */
+    background: rgba(0, 168, 255, 0.15) !important;
+    backdrop-filter: blur(20px) !important;
+    border-radius: 24px !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    gap: 16px !important;
+    flex-direction: row !important;
+  }
+
+  /* Restore desktop player hand styling */
+  .game-layout-2v2 .player-hand-wrapper-2v2 .player-hand {
+    flex: 1 !important;
+    display: flex !important;
+    justify-content: center !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding: 12px 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: auto !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Restore desktop domino tile sizes - ensure consistent sizing including blank tiles */
+  .game-layout-2v2 .player-hand-wrapper-2v2 .player-hand .domino-tile {
+    flex-shrink: 0 !important;
+    flex-grow: 0 !important;
+    width: 60px !important;
+    height: 120px !important;
+    min-width: 60px !important;
+    min-height: 120px !important;
+    max-width: 60px !important;
+    max-height: 120px !important;
+    box-sizing: border-box !important;
+  }
+
+  .game-layout-2v2 .player-hand-wrapper-2v2 .player-hand .domino-tile.horizontal {
+    width: 120px !important;
+    height: 60px !important;
+    min-width: 120px !important;
+    min-height: 60px !important;
+    max-width: 120px !important;
+    max-height: 60px !important;
+  }
+
+  /* Restore desktop player info inline */
+  .game-layout-2v2 .player-hand-wrapper-2v2 .player-info-inline {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 12px !important;
+    flex-shrink: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  /* Restore desktop player actions inline */
+  .game-layout-2v2 .player-hand-wrapper-2v2 .player-actions-inline {
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    width: auto !important;
+    justify-content: flex-start !important;
+    margin-top: 0 !important;
+  }
+
+  .game-layout-2v2 .player-hand-wrapper-2v2 .player-actions-inline .btn-action {
+    padding: 12px 24px !important;
+    font-size: 0.9rem !important;
+    min-height: auto !important;
+  }
+
+  .game-layout-2v2 .player-panel-left {
+    display: flex !important;
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    order: 0 !important;
+    flex: none !important;
+    height: 90% !important;
+    align-self: stretch !important;
+  }
+
+  .game-layout-2v2 .player-panel-right {
+    display: flex !important;
+    grid-column: 4 !important;
+    grid-row: 2 !important;
+    order: 0 !important;
+    flex: none !important;
+    height: 90% !important;
+    align-self: stretch !important;
+    position: relative !important;
+    z-index: 5 !important;
+    overflow: hidden !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Hide mobile back button in all opponent panels on desktop */
+  .game-layout-2v2 .player-panel-top .mobile-back-btn,
+  .game-layout-2v2 .player-panel-left .mobile-back-btn,
+  .game-layout-2v2 .player-panel-right .mobile-back-btn,
+  .opponent-panel .mobile-back-btn {
+    display: none !important;
+  }
+
+  .game-layout-2v2 .game-sidebar {
+    grid-column: 1 !important;
+    grid-row: 1 / -1 !important;
+    order: 0 !important;
+    margin-top: 0 !important;
+    height: 100% !important;
+    max-height: calc(100vh - 32px) !important;
+    width: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 12px !important;
+    border-radius: 16px !important;
+    /* Reset ALL mobile sidebar styles */
+    grid-template-columns: 1fr !important;
+    grid-auto-rows: auto !important;
+    gap: 12px !important;
+    min-height: auto !important;
+    overflow-y: auto !important;
+    flex-shrink: 1 !important;
+    box-sizing: border-box !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    align-items: stretch !important;
+  }
+
+  /* Reset mobile sidebar child styles on desktop */
+  .game-layout-2v2 .game-sidebar .sidebar-header {
+    grid-column: auto !important;
+    margin-bottom: 16px !important;
+    padding: 0 !important;
+    min-height: auto !important;
+  }
+
+  .game-layout-2v2 .game-sidebar .info-card {
+    padding: 12px !important;
+    margin-bottom: 12px !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+  }
+
+  .game-layout-2v2 .game-sidebar .sidebar-actions {
+    grid-column: auto !important;
+    margin-top: 16px !important;
+    gap: 12px !important;
+    flex-direction: column !important;
+  }
+
+  .game-layout-2v2 .game-sidebar .sidebar-actions .btn-text {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    font-size: 0.9rem !important;
+    padding: 8px 16px !important;
+    min-height: auto !important;
+  }
+}
+
+/* Landscape Mobile Optimization */
+@media (max-width: 768px) and (orientation: landscape) {
+
+  .game-layout,
+  .game-layout-2v2 {
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .game-sidebar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .info-card {
+    margin-bottom: 8px;
+  }
+
+  .player-panel {
+    min-height: 140px;
+  }
+
+  .board-panel {
+    min-height: 150px;
+  }
+}
+
+/* Touch Device Optimizations */
+@media (hover: none) and (pointer: coarse) {
+
+  /* Remove hover effects on touch devices */
+  .game-card:hover {
+    transform: none;
+  }
+
+  .domino-tile:not(.disabled):hover {
+    transform: none;
+  }
+
+  /* Increase tap targets */
+  .domino-tile:not(.disabled) {
+    cursor: pointer;
+  }
+
+  /* Better touch feedback */
+  .domino-tile:not(.disabled):active {
+    transform: scale(0.95);
+  }
+
+  .btn-action:active {
+    transform: scale(0.98);
+  }
+}
+
+/* Prevent text selection on game elements */
+.domino-tile,
+.btn-action,
+.btn {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Smooth scrolling on mobile */
+.game-container,
+.lobby-container,
+.login-container,
+.home-container {
+  -webkit-overflow-scrolling: touch;
 }

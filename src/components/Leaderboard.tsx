@@ -3,6 +3,7 @@ import { Trophy, Medal, Award, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getLeaderboard, type PlayerStats } from '../game/leaderboard';
 import { useAuth } from '../context/AuthContext';
+import { getUserProfile } from '../services/userService';
 
 export const Leaderboard: React.FC = () => {
     const navigate = useNavigate();
@@ -10,6 +11,7 @@ export const Leaderboard: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'ai' | 'online'>('ai');
     const [leaderboardData, setLeaderboardData] = useState<(PlayerStats & { id: string; winRate: number })[]>([]);
     const [loading, setLoading] = useState(true);
+    const [userPhotos, setUserPhotos] = useState<Record<string, string | null>>({});
 
     useEffect(() => {
         loadLeaderboard();
@@ -19,12 +21,48 @@ export const Leaderboard: React.FC = () => {
         setLoading(true);
         try {
             const data = await getLeaderboard(activeTab, 10);
-            // Exclude bot entries: names containing 'bot' (case‑insensitive) or empty displayName
+            // Exclude bot entries and invalid UIDs
             const filtered = data.filter(p => {
                 const name = p.displayName?.toLowerCase() || '';
-                return !(name.includes('bot') || name.trim() === '');
+                const isValidUID = p.id && 
+                                   p.id.length >= 20 && 
+                                   !p.id.startsWith('player-') &&
+                                   /^[a-zA-Z0-9]+$/.test(p.id);
+                
+                return isValidUID && 
+                       !(name.includes('bot') || name.trim() === '');
             });
             setLeaderboardData(filtered);
+
+            // Fetch current profile photos for all players
+            const photoPromises = filtered.map(async (player) => {
+                try {
+                    // Try to get from Firestore users collection
+                    const profile = await getUserProfile(player.id);
+                    if (profile?.photoURL) {
+                        return { uid: player.id, photoURL: profile.photoURL };
+                    }
+                    
+                    // Fallback: Check if it's the current user, use auth photo
+                    if (player.id === user?.uid && user?.photoURL) {
+                        return { uid: player.id, photoURL: user.photoURL };
+                    }
+                    
+                    // Fallback: Use stored photoURL from playerStats
+                    return { uid: player.id, photoURL: player.photoURL || null };
+                } catch (error) {
+                    console.warn(`Failed to fetch profile for ${player.id}:`, error);
+                    // Fallback to stored photoURL
+                    return { uid: player.id, photoURL: player.photoURL || null };
+                }
+            });
+
+            const photos = await Promise.all(photoPromises);
+            const photoMap: Record<string, string | null> = {};
+            photos.forEach(({ uid, photoURL }) => {
+                photoMap[uid] = photoURL;
+            });
+            setUserPhotos(photoMap);
         } catch (error) {
             console.error('Error loading leaderboard:', error);
         } finally {
@@ -254,7 +292,7 @@ export const Leaderboard: React.FC = () => {
                                             width: '45px',
                                             height: '45px',
                                             borderRadius: '50%',
-                                            background: player.photoURL
+                                            background: (userPhotos[player.id] || player.photoURL)
                                                 ? 'transparent'
                                                 : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                                             display: 'flex',
@@ -269,11 +307,15 @@ export const Leaderboard: React.FC = () => {
                                                 : '0 2px 6px rgba(0, 0, 0, 0.3)',
                                             flexShrink: 0
                                         }}>
-                                            {player.photoURL ? (
+                                            {(userPhotos[player.id] || player.photoURL) ? (
                                                 <img
-                                                    src={player.photoURL}
+                                                    src={userPhotos[player.id] || player.photoURL}
                                                     alt={player.displayName}
                                                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                                    onError={(e) => {
+                                                        // Fallback if image fails to load
+                                                        e.currentTarget.style.display = 'none';
+                                                    }}
                                                 />
                                             ) : (
                                                 player.displayName?.charAt(0).toUpperCase() || '?'

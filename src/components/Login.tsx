@@ -50,14 +50,14 @@ export const Login: React.FC<LoginProps> = ({ onContinueAsGuest }) => {
             <div className="login-panel">
                 {/* Game Icon */}
                 <div className="login-icon-wrapper">
-                    <img src="/logo.png" alt="Yard Domino" style={{ width: '80px', height: '80px' }} />
+                    <img src="/logo.png" alt="Yard Domino" style={{ width: '120px', height: '120px' }} />
                 </div>
 
                 {/* Title */}
                 <div className="login-title-wrapper">
-                  <h1 className="login-title">Yard domino</h1>
+                  <h1 className="login-title">Yard Dominoes</h1>
                 </div>
-                <p className="login-tagline">Caribbean style • Authentic gameplay</p>
+                <p className="login-tagline">Caribbean Style. Enjoy with friends.</p>
 
                 {/* Sign in section */}
                 <div className="login-auth-section">

@@ -70,9 +70,9 @@ export function Home({ user, onLogout, onStartGame, onPlayOnline, onOpenSettings
       <div className="home-content">
         <div className="home-title-wrapper">
           <img src="/logo.png" alt="Yard Domino" style={{ width: '80px', height: '80px' }} />
-          <h1 className="home-title">Yard domino</h1>
+          <h1 className="home-title">Yard Dominoes</h1>
         </div>
-        <p className="home-subtitle">Yard style dominoes • Play with friends</p>
+        <p className="home-subtitle">Caribbean Style. Enjoy with friends.</p>
 
         <div className="cards-grid">
           {/* 1 VS 1 Card */}
